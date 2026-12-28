@@ -1,5 +1,5 @@
 /* حاجاتي — offline shell */
-var CACHE = "hagaty-v5";
+var CACHE = "hagaty-v6";
 var FILES = [
   "./",
   "./index.html",
