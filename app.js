@@ -1281,6 +1281,97 @@
     save(); render(); toast("خلصت");
   };
 
+  /* ---------- talk to ياسمين ---------- */
+  function talkText() {
+    var out = ["ياسمين،"];
+    if (!S) return "ياسمين، التطبيق لسه فاضي عندي.";
+
+    if (ui.tab === "today") {
+      var nx = nextExam();
+      out.push(nx
+        ? "أقرب امتحان: " + nx.exam.course + "، " + daysLabel(nx.days) + " (" + fmtShort(nx.exam.date) + ")"
+        : "مفيش امتحان مسجل عندي.");
+      var mine = openTasks().length;
+      if (mine) out.push("عندي " + mine + " مهمة مفتوحة النهاردة.");
+      var d0 = S.work.ours.drama;
+      var act0 = (d0.episodes || []).find(function (x) { return x.status === "active"; });
+      if (act0) out.push("الدراما: حلقة " + act0.n + " لسه شغالة من " + d0.total + ".");
+    } else if (ui.tab === "inst") {
+      var cur = activeTerm();
+      var c = ui.openCourse ? findCourse(ui.openCourse) : null;
+      if (c) {
+        var sheets = (c.items || []).filter(function (i) { return i.kind === "sheet" || i.kind === "report"; });
+        var done = sheets.filter(function (i) { return i.status === "submitted"; }).length;
+        out.push("أنا في مادة " + c.ar + ".");
+        if (c.examDate) out.push("امتحانها " + fmtDate(c.examDate) + (c.examTime ? " الساعة " + fmtTime(c.examTime) : "") + ".");
+        if (sheets.length) out.push("الشيتات: " + done + " من " + sheets.length + " مرفوع، وفيه " + (c.items || []).length + " حاجة على المنصة.");
+      } else {
+        out.push("أنا في المعهد: " + cur.level.name + "، " + cur.term.name + "، وعندي " + (cur.term.courses || []).length + " مواد.");
+        var nx2 = nextExam();
+        if (nx2) out.push("أقرب امتحان: " + nx2.exam.course + "، " + daysLabel(nx2.days) + ".");
+      }
+    } else if (ui.tab === "courses") {
+      var all = [], doneR = 0;
+      (S.roadmap || []).forEach(function (st) {
+        (st.tracks || []).forEach(function (t) {
+          (t.resources || []).forEach(function (r) { all.push(r); if (r.done) doneR++; });
+        });
+      });
+      out.push("أنا في خطة الريد تيم: خلصت " + doneR + " من " + all.length + " مصدر.");
+      var act = (S.roadmap || []).find(function (st) { return st.status === "active"; });
+      if (act) out.push("المرحلة الشغالة: " + act.title + ".");
+    } else if (ui.tab === "work") {
+      var d = S.work.ours.drama;
+      var dn = (d.episodes || []).filter(function (x) { return x.status === "done"; }).length;
+      out.push("شغلنا: " + d.title + "، سيزون " + d.season + "، " + dn + " من " + d.total + " حلقات خلصت.");
+      var a = (d.episodes || []).find(function (x) { return x.status === "active"; });
+      if (a) out.push("حلقة " + a.n + " لسه شغالة.");
+      if ((S.work.mine || []).length) out.push("وعندي " + S.work.mine.length + " حاجة في شغلي أنا.");
+    } else {
+      var P = S.personal, g = (P.goals || [])[0];
+      if (g) {
+        var sd = (g.steps || []).filter(function (x) { return x.done; }).length;
+        out.push("هدفي: " + g.title + "، خلصت " + sd + " من " + (g.steps || []).length + " خطوات.");
+      }
+      var cafe = P.cafe || {};
+      var leads = cafe.leads || [];
+      out.push("الكافيهات: " + (cafe.total || 0) + " ليد، اتواصلت مع " + leads.filter(function (l) { return l.status !== "notsent"; }).length + ".");
+      if ((S.notes || []).length) out.push("عندي " + S.notes.length + " ملاحظة مسجلة.");
+    }
+    return out.slice(0, 4).join("\n");
+  }
+
+  function talkFallback(text) {
+    openSheetHtml("كلمي ياسمين",
+      '<div class="small muted" style="margin-bottom:10px">المشاركة مش متاحة هنا. الكلام جاهز تحت — انسخه وابعته.</div>' +
+      '<textarea class="talk-out" readonly rows="6">' + esc(text) + "</textarea>" +
+      '<div class="sheet-foot"><button class="btn primary grow" id="talk-copy">انسخ الكلام</button></div>');
+    var ta = document.querySelector(".talk-out");
+    if (ta) { try { ta.focus(); ta.select(); } catch (e) {} }
+    var b = document.getElementById("talk-copy");
+    if (b) b.addEventListener("click", function () {
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      toast(ok ? "اتنسخ" : "حدد الكلام وانسخه بنفسك");
+    });
+  }
+
+  A["talk"] = function () {
+    var text = talkText();
+    if (navigator.share) {
+      try {
+        navigator.share({ text: text, title: "حاجاتي" }).then(function () {
+          toast("اتفتحت قائمة المشاركة");
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") { return; }
+          talkFallback(text);
+        });
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    talkFallback(text);
+  };
+
   /* ---------- settings ---------- */
   A["theme-toggle"] = function () {
     S.settings.theme = S.settings.theme === "dark" ? "light" : "dark";
