@@ -190,13 +190,16 @@
   }
   function render() {
     var fab = $("#fab");
+    var talk = $("#talk-btn");
     if (!S) {
       if (fab) fab.style.display = "none";
+      if (talk) talk.style.display = "none";
       renderImport();
       renderTabs();
       return;
     }
     if (fab) fab.style.display = "";
+    if (talk) talk.style.display = "";
     var v = $("#view");
     var html = "";
     if (ui.tab === "today") html = viewToday();
