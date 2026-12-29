@@ -211,7 +211,7 @@ button.chip{cursor:pointer}
 .stage.done .stage-dot{background:var(--ok)}
 .res{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .res:last-child{border-bottom:0}
-.res .nm{flex:1;font-size:15px;font-weight:600;line-height:1.45}
+.res .nm{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
 .res .nm a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .res .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
 .tag{font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
