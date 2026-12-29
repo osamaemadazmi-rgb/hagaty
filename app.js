@@ -1490,9 +1490,51 @@
     if (ev.key === "Escape") closeSheet();
   });
 
+  /* ---------- v10: لينكات يوتيوب كانت بتفتح قناة بدل فيديو ---------- */
+  var YT_FIX = {
+    y0a: ["Professor Messer — كورس Network+ كامل (87 فيديو)", "https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8"],
+    y0b: ["NetworkChuck — Linux for Hackers (كورس كامل)", "https://www.youtube.com/playlist?list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL"],
+    y0c: ["Learn Linux TV — Linux Crash Course", "https://www.youtube.com/playlist?list=PLT98CRl2KxKHKd_tH3ssq0HPrThx2hESW"],
+    y0d: ["David Bombal — كورس CCNA مجاني كامل", "https://www.youtube.com/playlist?list=PLhfrWIlLOoKPc2RecyiM_A9nf3fUU3e6g"],
+    y1a: ["The Cyber Mentor — Ethical Hacking in 12 Hours (فيديو واحد)", "https://www.youtube.com/watch?v=fNzpcB7ODxQ"],
+    y1b: ["HackerSploit — TryHackMe (غرف كاملة بشرح)", "https://www.youtube.com/playlist?list=PLBf0hzazHTGMaLYlIX25wdXboA6XwiZSw"],
+    y1c: ["David Bombal + John Hammond — Ethical Hacking", "https://www.youtube.com/playlist?list=PLhfrWIlLOoKNP7fKz3plu1AtHeaNabD1G"],
+    y2a: ["Rana Khalil — Web Security Academy: SQL Injection", "https://www.youtube.com/playlist?list=PLuyTk2_mYISLaZC4fVqDuW_hOk0dd5rlf"],
+    y2b: ["InsiderPhD — New to bug hunting? Start Here", "https://www.youtube.com/playlist?list=PLbyncTkpno5FAC0DJYuJrEqHSMdudEffw"],
+    y2c: ["STÖK — Bug bounty / webapp pentesting tutorials", "https://www.youtube.com/playlist?list=PLF7JR1a3dLONdkRYU_8-5OcgOzrWe2549"],
+    y3a: ["IppSec — Hack The Box: Active Directory (قائمة كاملة)", "https://www.youtube.com/playlist?list=PLbK3lpDL_g6ChnJ9E8LB30dezPfuzgaBI"],
+    y3b: ["The Cyber Mentor — كورسات كاملة (فيها AD)", "https://www.youtube.com/playlist?list=PLLKT__MCUeixqHJ1TRqrHsEd6_EdEvo47"],
+    y3c: ["HackerSploit — Windows Post Exploitation", "https://www.youtube.com/playlist?list=PLBf0hzazHTGMoQ4B8dXy4kpPoo7ibemEm"],
+    y4a: ["Cosmodium — Malware Development (30 فيديو)", "https://www.youtube.com/playlist?list=PL_dk67mLCSFHa5jDNvEuXuoafMHmTjn32"],
+    y4b: ["IppSec — Unofficial CPTS Prep", "https://www.youtube.com/playlist?list=PLidcsTyj9JXItWpbRtTg6aDEj10_F17x5"],
+    y4c: ["David Bombal — Podcasts (مقابلات وتقنيات)", "https://www.youtube.com/playlist?list=PLhfrWIlLOoKOc-810REgjuF6seqovJGR0"],
+    y5a: ["NahamSec — Live Recon Sundays", "https://www.youtube.com/playlist?list=PLKAaMVNxvLmAkqBkzFaOxqs3L66z2n8LA"],
+    y5b: ["John Hammond — Binary Exploitation", "https://www.youtube.com/playlist?list=PL1H1sBF1VAKVg451vJ-rx0y_ZuQMHPamH"],
+    y5c: ["IppSec — @TJ_Null's OSCP Prep", "https://www.youtube.com/playlist?list=PLidcsTyj9JXK-fnabFLVEvHinQ14Jy5tf"]
+  };
+  function fixYoutubeLinks() {
+    if (!S || !S.roadmap) return;
+    var changed = false;
+    S.roadmap.forEach(function (st) {
+      (st.tracks || []).forEach(function (tr) {
+        (tr.resources || []).forEach(function (r) {
+          var fix = YT_FIX[r.id];
+          if (!fix) return;
+          if (r.url === fix[1]) return;
+          if (!/youtube\.com\/(@|c\/|channel\/|results|user\/)/.test(r.url || "")) return;
+          r.url = fix[1];
+          r.name = fix[0];
+          changed = true;
+        });
+      });
+    });
+    if (changed) save();
+  }
+
   function init() {
     S = load();
     if (S && !S.settings) S.settings = { theme: "light" };
+    fixYoutubeLinks();
     document.documentElement.setAttribute("data-theme", (S && S.settings && S.settings.theme) || "light");
     var inp = $("#import-input");
     if (inp) inp.addEventListener("change", function () { handleImportFile(inp.files && inp.files[0]); });
