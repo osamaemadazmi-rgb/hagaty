@@ -1,10 +1,10 @@
 /* حاجاتي — offline shell */
-var CACHE = "hagaty-v9";
+var CACHE = "hagaty-v10";
 var FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=9",
-  "./app.js?v=9",
+  "./styles.css?v=10",
+  "./app.js?v=10",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
